@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="manifest" href="manifest.json" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OreLavoro</title>
+  <link rel="manifest" href="./manifest.json?v=3" />
+  <meta name="theme-color" content="#1565c0" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
@@ -13,470 +14,579 @@
       --card: #ffffff;
       --primary: #1565c0;
       --primary-dark: #0d47a1;
-      --text: #1c2430;
-      --muted: #5f6c7b;
-      --border: #dce3ec;
+      --danger: #c62828;
       --ok: #2e7d32;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe2ea;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 78px;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
     header {
       background: var(--primary);
       color: #fff;
       padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       box-shadow: 0 2px 6px rgba(0,0,0,.15);
     }
-    header h1 { margin: 0; font-size: 1.15rem; }
-    main { max-width: 760px; margin: 14px auto; padding: 0 12px; }
+    header h1 { margin: 0 0 10px; font-size: 1.2rem; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    nav button.active { background: #fff; color: var(--primary-dark); }
+    main { max-width: 980px; margin: 16px auto; padding: 0 12px 48px; }
+    section { display: none; }
+    section.active { display: block; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, button {
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, textarea, select {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
-      font-size: 1rem;
-      font-family: inherit;
+      border-radius: 8px;
+      font-size: .95rem;
+      background: #fff;
+      color: var(--text);
     }
-    textarea { min-height: 76px; resize: vertical; }
-    .row-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
-    .row-check input { width: auto; }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+    .serale-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #eef5fc;
+      border: 1px solid #b6d4f5;
+      display: none;
+    }
+    .serale-box.open { display: block; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    button.btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 8px;
+      background: var(--primary);
+      color: #fff;
     }
-    .btn:active { background: var(--primary-dark); }
-    .btn-secondary { background: #e9eff6; color: var(--text); }
-    .btn-danger { background: #c62828; color: #fff; }
-    .kpi { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); }
-    .entry {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-    }
-    .entry:first-child { border-top: none; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .actions-inline { display: flex; gap: 6px; }
-    .actions-inline button { width: auto; padding: 6px 10px; font-size: 0.85rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    .tab { display: none; }
-    .tab.active { display: block; }
-    nav {
+    button.btn.secondary { background: #e5e7eb; color: var(--text); }
+    button.btn.danger { background: var(--danger); color: #fff; }
+    button.btn.sm { padding: 6px 10px; font-size: .82rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; color: var(--primary-dark); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .badge.ok { background: #e8f5e9; color: var(--ok); }
+    .badge.warn { background: #fff3e0; color: #e65100; }
+    .badge.no { background: #fee2e2; color: var(--danger); }
+
+    /* Modal conferma cancellazione */
+    .modal-backdrop {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
       background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      z-index: 20;
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.28);
     }
-    nav button {
-      border: none;
-      background: transparent;
-      border-radius: 0;
-      padding: 12px 6px;
-      font-weight: 600;
-      color: var(--muted);
+    .modal h3 { margin: 0 0 10px; color: var(--danger); }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: .9rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
     }
-    nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
   </style>
 </head>
 <body>
-  <header><h1>OreLavoro</h1></header>
+  <header>
+    <h1>OreLavoro</h1>
+    <nav>
+      <button type="button" data-tab="registra" class="active">Registra</button>
+      <button type="button" data-tab="riepilogo-ore">Riepilogo ore</button>
+      <button type="button" data-tab="totali">Pagamenti &amp; Totali</button>
+      <button type="button" data-tab="pdf">PDF &amp; Backup</button>
+    </nav>
+  </header>
 
   <main>
-    <!-- TAB 1: REGISTRO -->
-    <section id="tab-registro" class="tab active">
+    <!-- REGISTRAZIONE / MODIFICA -->
+    <section id="tab-registra" class="active">
       <div class="card">
-        <div class="grid-2">
+        <h2 id="formTitle" style="margin-top:0;">Nuova registrazione</h2>
+        <input type="hidden" id="editId" />
+        <div class="grid">
           <div>
             <label for="data">Data</label>
-            <input type="date" id="data" />
+            <input type="date" id="data" required />
           </div>
-          <div>
-            <label for="calc-preview">Ore calcolate</label>
-            <div id="calc-preview" class="kpi">0.00 h</div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
           <div>
             <label for="inizio">Inizio lavoro</label>
-            <input type="time" id="inizio" value="08:00" />
+            <input type="time" id="inizio" value="08:00" required />
           </div>
           <div>
             <label for="fine">Fine lavoro</label>
-            <input type="time" id="fine" value="17:00" />
+            <input type="time" id="fine" value="17:00" required />
+          </div>
+          <div>
+            <label for="inizioPranzo">Inizio pausa pranzo (opz.)</label>
+            <input type="time" id="inizioPranzo" />
           </div>
         </div>
 
-        <div class="row-check">
-          <input type="checkbox" id="pranzo" />
-          <label for="pranzo" style="margin:0;">Pausa pranzo (-30 min)</label>
+        <label class="check-row">
+          <input type="checkbox" id="pausaPranzo" checked />
+          Pausa pranzo (-30 min automatici)
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="turnoSerale" />
+          Turno serale
+        </label>
+
+        <div id="seraleBox" class="serale-box">
+          <div class="grid">
+            <div>
+              <label for="inizioSerale">Inizio serale</label>
+              <input type="time" id="inizioSerale" />
+            </div>
+            <div>
+              <label for="fineSerale">Fine serale</label>
+              <input type="time" id="fineSerale" />
+            </div>
+          </div>
         </div>
 
-        <div id="pranzo-ora-box" style="display:none; margin-bottom:10px;">
-          <label for="pranzo-inizio">Ora inizio pranzo (opzionale)</label>
-          <input type="time" id="pranzo-inizio" />
+        <div style="margin-top:12px;">
+          <label for="attivita">Descrizione attività</label>
+          <textarea id="attivita" rows="2" placeholder="Es. Cantiere, manutenzione, trasferta..."></textarea>
         </div>
 
-        <label for="desc">Descrizione attività</label>
-        <textarea id="desc" placeholder="Cosa hai fatto oggi..."></textarea>
-
-        <button class="btn" id="btn-salva">Salva giornata</button>
-        <button class="btn btn-secondary" id="btn-reset" type="button">Nuova voce / Reset</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Giorni registrati</h3>
-        <div id="lista-giorni"></div>
+        <div class="actions">
+          <button type="button" class="btn" id="btnSalva">Salva giornata</button>
+          <button type="button" class="btn secondary" id="btnAnnullaModifica" style="display:none;">Annulla modifica</button>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 2: RIEPILOGO -->
-    <section id="tab-riepilogo" class="tab">
-      <div class="card grid-2">
-        <div>
-          <div class="muted">Totale ore fatte</div>
-          <div id="kpi-totale" class="kpi">0.00 h</div>
+    <!-- NUOVA SEZIONE: RIEPILOGO ORE -->
+    <section id="tab-riepilogo-ore">
+      <div class="card">
+        <h2 style="margin-top:0;">Riepilogo ore (tutte le giornate)</h2>
+        <div class="kpis" style="margin-bottom:14px;">
+          <div class="kpi">
+            <div>Giornate segnate</div>
+            <div class="val" id="kpiGiorni">0</div>
+          </div>
+          <div class="kpi">
+            <div>Ore ordinarie nette</div>
+            <div class="val" id="kpiOrd">0.00 h</div>
+          </div>
+          <div class="kpi">
+            <div>Ore serali</div>
+            <div class="val" id="kpiSerali">0.00 h</div>
+          </div>
+          <div class="kpi">
+            <div>Totale generale</div>
+            <div class="val" id="kpiTotOre">0.00 h</div>
+          </div>
         </div>
-        <div>
-          <div class="muted">Valore totale stimato</div>
-          <div id="kpi-valore" class="kpi">0.00 €</div>
-        </div>
-        <div>
-          <div class="muted">Ancora da comunicare</div>
-          <div id="kpi-da-comunicare" class="kpi">0.00 h</div>
-        </div>
-        <div>
-          <div class="muted">Ancora da pagare (su comunicate)</div>
-          <div id="kpi-da-pagare" class="kpi">0.00 h</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Orario</th>
+                <th>Pausa</th>
+                <th>Serale</th>
+                <th>Tot. ore</th>
+                <th>Attività</th>
+                <th>Stato</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="tabellaRiepilogoOre"></tbody>
+          </table>
         </div>
       </div>
+    </section>
 
+    <!-- PAGAMENTI E TOTALI -->
+    <section id="tab-totali">
       <div class="card">
-        <div class="grid-2">
+        <h2 style="margin-top:0;">Tariffa e gestione pagamenti</h2>
+        <div class="grid">
           <div>
             <label for="tariffa">Tariffa oraria (€/h)</label>
-            <input type="number" step="0.01" min="0" id="tariffa" value="0" />
+            <input type="number" id="tariffa" step="0.5" min="0" value="15" />
           </div>
           <div>
-            <label for="ore-comunicate">Ore comunicate (totale)</label>
-            <input type="number" step="0.01" min="0" id="ore-comunicate" value="0" />
+            <label for="oreComunicate">Ore comunicate (h)</label>
+            <input type="number" id="oreComunicate" step="0.25" min="0" value="0" />
+          </div>
+          <div>
+            <label for="orePagate">Ore pagate (h)</label>
+            <input type="number" id="orePagate" step="0.25" min="0" value="0" />
           </div>
         </div>
-        <div style="margin-top:10px;">
-          <label for="ore-pagate">Ore pagate (totale)</label>
-          <input type="number" step="0.01" min="0" id="ore-pagate" value="0" />
+        <div class="actions">
+          <button type="button" class="btn" id="btnSalvaConti">Salva impostazioni conti</button>
         </div>
-        <button class="btn" id="btn-salva-meta">Salva impostazioni e totali</button>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 8px;">Backup dati</h3>
-        <div class="grid-2">
-          <button class="btn btn-secondary" id="btn-export-json" type="button">Esporta JSON</button>
-          <label class="btn btn-secondary" style="text-align:center; margin-top:8px; cursor:pointer;">
+        <div class="kpis">
+          <div class="kpi">
+            <div>Totale maturato</div>
+            <div class="val" id="kpiMaturato">0.00 €</div>
+          </div>
+          <div class="kpi">
+            <div>Residuo da comunicare</div>
+            <div class="val" id="kpiResCom">0.00 h</div>
+          </div>
+          <div class="kpi">
+            <div>Residuo da pagare</div>
+            <div class="val" id="kpiResPag">0.00 h</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PDF & BACKUP -->
+    <section id="tab-pdf">
+      <div class="card">
+        <h2 style="margin-top:0;">Esporta report PDF</h2>
+        <div class="grid">
+          <div>
+            <label for="pdfDal">Dal</label>
+            <input type="date" id="pdfDal" />
+          </div>
+          <div>
+            <label for="pdfAl">Al</label>
+            <input type="date" id="pdfAl" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="btnPdf">Scarica PDF</button>
+        </div>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:0;">
+          Nome file: <code>Piccina_Maicol_ore_dal_GG-MM-AAAA_al_GG-MM-AAAA.pdf</code>
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Backup &amp; Ripristino JSON</h2>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="btnExportJson">Esporta JSON</button>
+          <label class="btn secondary" style="margin:0;cursor:pointer;">
             Ripristina JSON
-            <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
+            <input type="file" id="fileImportJson" accept="application/json" style="display:none;" />
           </label>
         </div>
       </div>
     </section>
-
-    <!-- TAB 3: PDF -->
-    <section id="tab-pdf" class="tab">
-      <div class="card">
-        <div class="grid-2">
-          <div>
-            <label for="pdf-dal">Dal</label>
-            <input type="date" id="pdf-dal" />
-          </div>
-          <div>
-            <label for="pdf-al">Al</label>
-            <input type="date" id="pdf-al" />
-          </div>
-        </div>
-        <button class="btn" id="btn-pdf">Scarica PDF intervallo</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Anteprima intervallo</h3>
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Orario</th><th>Pranzo</th><th>Ore</th><th>Descrizione</th></tr>
-          </thead>
-          <tbody id="pdf-tbody"></tbody>
-        </table>
-        <div style="margin-top:10px; font-weight:700;">Totale intervallo: <span id="pdf-totale">0.00 h</span></div>
-      </div>
-    </section>
   </main>
 
-  <nav>
-    <button class="active" data-tab="tab-registro">Registro</button>
-    <button data-tab="tab-riepilogo">Riepilogo</button>
-    <button data-tab="tab-pdf">PDF</button>
-  </nav>
+  <!-- POPUP CONFERMA CANCELLAZIONE -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal">
+      <h3 id="deleteTitle">Conferma cancellazione</h3>
+      <p style="margin-top:0;">Vuoi davvero cancellare questa registrazione?</p>
+      <div id="deleteSummary" class="summary-box"></div>
+      <div class="actions" style="justify-content:flex-end;">
+        <button type="button" class="btn secondary" id="btnCancelDelete">Annulla</button>
+        <button type="button" class="btn danger" id="btnConfirmDelete">Cancella registrazione</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const KEY = "orelavoro_v1";
-    const defaultState = {
-      entries: [],
-      meta: { tariffa: 0, comunicate: 0, pagate: 0 }
-    };
+    const KEY_ENTRIES = "orelavoro_entries_v1";
+    const KEY_CONFIG = "orelavoro_config_v1";
 
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEY));
-        return {
-          entries: Array.isArray(raw?.entries) ? raw.entries : [],
-          meta: {
-            tariffa: Number(raw?.meta?.tariffa) || 0,
-            comunicate: Number(raw?.meta?.comunicate) || 0,
-            pagate: Number(raw?.meta?.pagate) || 0
-          }
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
+    let entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || "[]");
+    let config = JSON.parse(localStorage.getItem(KEY_CONFIG) || '{"tariffa":15,"oreComunicate":0,"orePagate":0}');
+    let pendingDeleteId = null;
 
-    let state = loadState();
-    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    const $ = (id) => document.getElementById(id);
 
-    function toMin(t) {
-      if (!t || !t.includes(":")) return null;
-      const [h, m] = t.split(":").map(Number);
+    function toMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map(Number);
       return h * 60 + m;
     }
 
-    function calcHours(inizio, fine, pranzo) {
-      const s = toMin(inizio);
-      const e = toMin(fine);
+    function diffHours(start, end) {
+      const s = toMinutes(start);
+      const e = toMinutes(end);
       if (s === null || e === null) return 0;
       let diff = e - s;
-      if (diff < 0) diff += 1440;
-      if (pranzo) diff = Math.max(0, diff - 30);
-      return +(diff / 60).toFixed(2);
+      if (diff < 0) diff += 24 * 60; // gestisce sconfinamento oltre mezzanotte
+      return diff / 60;
     }
 
-    const $ = id => document.getElementById(id);
-    const todayStr = new Date().toISOString().slice(0, 10);
-    $("data").value = todayStr;
-    $("pdf-dal").value = todayStr.slice(0, 8) + "01";
-    $("pdf-al").value = todayStr;
-
-    function updatePreview() {
-      const hasPranzo = $("pranzo").checked;
-      $("pranzo-ora-box").style.display = hasPranzo ? "block" : "none";
-      const h = calcHours($("inizio").value, $("fine").value, hasPranzo);
-      $("calc-preview").textContent = h.toFixed(2) + " h";
+    function calcEntryHours(entry) {
+      let ord = Math.max(0, diffHours(entry.inizio, entry.fine) - (entry.pausaPranzo ? 0.5 : 0));
+      let serale = 0;
+      if (entry.turnoSerale && entry.inizioSerale && entry.fineSerale) {
+        serale = Math.max(0, diffHours(entry.inizioSerale, entry.fineSerale));
+      }
+      return { ord, serale, total: ord + serale };
     }
 
-    ["inizio", "fine", "pranzo"].forEach(id => $(id).addEventListener("input", updatePreview));
-    $("pranzo").addEventListener("change", updatePreview);
-
-    function renderEntries() {
-      const sorted = [...state.entries].sort((a, b) => b.data.localeCompare(a.data));
-      $("lista-giorni").innerHTML = sorted.length ? sorted.map(e => `
-        <div class="entry">
-          <div>
-            <strong>${e.data}</strong> · ${e.inizio}–${e.fine} · <strong>${e.ore.toFixed(2)} h</strong>
-            ${e.pranzo ? `<span class="muted">(pranzo -30m${e.pranzoInizio ? " alle " + e.pranzoInizio : ""})</span>` : ""}
-            <div class="muted">${(e.desc || "").replace(/</g, "&lt;")}</div>
-          </div>
-          <div class="actions-inline">
-            <button class="btn-secondary" onclick="editEntry('${e.id}')">Modifica</button>
-            <button class="btn-danger" onclick="delEntry('${e.id}')">Elimina</button>
-          </div>
-        </div>
-      `).join("") : `<div class="muted">Nessuna giornata registrata.</div>`;
+    function formatDateDMA(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}-${m}-${y}`;
     }
 
-    window.editEntry = function(id) {
-      const e = state.entries.find(x => x.id === id);
-      if (!e) return;
-      $("data").value = e.data;
-      $("inizio").value = e.inizio;
-      $("fine").value = e.fine;
-      $("pranzo").checked = !!e.pranzo;
-      $("pranzo-inizio").value = e.pranzoInizio || "";
-      $("desc").value = e.desc || "";
-      $("btn-salva").dataset.editId = e.id;
-      updatePreview();
-      document.querySelector('nav button[data-tab="tab-registro"]').click();
-    };
+    function saveAll() {
+      localStorage.setItem(KEY_ENTRIES, JSON.stringify(entries));
+      localStorage.setItem(KEY_CONFIG, JSON.stringify(config));
+    }
 
-    window.delEntry = function(id) {
-      state.entries = state.entries.filter(x => x.id !== id);
-      saveState();
-      renderAll();
-    };
+    function toggleSeraleBox() {
+      $("seraleBox").classList.toggle("open", $("turnoSerale").checked);
+    }
 
-    $("btn-salva").addEventListener("click", () => {
+    $("turnoSerale").addEventListener("change", toggleSeraleBox);
+
+    // Navigazione schede
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+        renderAll();
+      });
+    });
+
+    function resetForm() {
+      $("editId").value = "";
+      $("formTitle").textContent = "Nuova registrazione";
+      $("btnAnnullaModifica").style.display = "none";
+      $("data").value = new Date().toISOString().slice(0, 10);
+      $("inizio").value = "08:00";
+      $("fine").value = "17:00";
+      $("inizioPranzo").value = "";
+      $("pausaPranzo").checked = true;
+      $("turnoSerale").checked = false;
+      $("inizioSerale").value = "";
+      $("fineSerale").value = "";
+      $("attivita").value = "";
+      toggleSeraleBox();
+    }
+
+    $("btnSalva").addEventListener("click", () => {
       const data = $("data").value;
       const inizio = $("inizio").value;
       const fine = $("fine").value;
-      if (!data || !inizio || !fine) return;
-      const pranzo = $("pranzo").checked;
-      const pranzoInizio = pranzo ? $("pranzo-inizio").value : "";
-      const desc = $("desc").value.trim();
-      const ore = calcHours(inizio, fine, pranzo);
-      const editId = $("btn-salva").dataset.editId;
+      if (!data || !inizio || !fine) return alert("Compila data, inizio e fine lavoro.");
 
-      if (editId) {
-        state.entries = state.entries.map(x => x.id === editId ? { ...x, data, inizio, fine, pranzo, pranzoInizio, desc, ore } : x);
-        delete $("btn-salva").dataset.editId;
-      } else {
-        state.entries.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), data, inizio, fine, pranzo, pranzoInizio, desc, ore });
+      const turnoSerale = $("turnoSerale").checked;
+      const inizioSerale = turnoSerale ? $("inizioSerale").value : "";
+      const fineSerale = turnoSerale ? $("fineSerale").value : "";
+      if (turnoSerale && (!inizioSerale || !fineSerale)) {
+        return alert("Inserisci inizio e fine del turno serale.");
       }
-      saveState();
+
+      const payload = {
+        id: $("editId").value || String(Date.now()),
+        data,
+        inizio,
+        fine,
+        inizioPranzo: $("inizioPranzo").value,
+        pausaPranzo: $("pausaPranzo").checked,
+        turnoSerale,
+        inizioSerale,
+        fineSerale,
+        attivita: $("attivita").value.trim(),
+        comunicato: false,
+        pagato: false
+      };
+
+      const idx = entries.findIndex((e) => e.id === payload.id);
+      if (idx >= 0) {
+        payload.comunicato = entries[idx].comunicato;
+        payload.pagato = entries[idx].pagato;
+        entries[idx] = payload;
+      } else {
+        entries.push(payload);
+      }
+
+      entries.sort((a, b) => b.data.localeCompare(a.data));
+      saveAll();
+      resetForm();
+      renderAll();
+      document.querySelector('nav button[data-tab="riepilogo-ore"]').click();
+    });
+
+    $("btnAnnullaModifica").addEventListener("click", resetForm);
+
+    function startEdit(id) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      $("editId").value = e.id;
+      $("formTitle").textContent = "Modifica registrazione (" + formatDateDMA(e.data) + ")";
+      $("btnAnnullaModifica").style.display = "inline-block";
+      $("data").value = e.data;
+      $("inizio").value = e.inizio;
+      $("fine").value = e.fine;
+      $("inizioPranzo").value = e.inizioPranzo || "";
+      $("pausaPranzo").checked = !!e.pausaPranzo;
+      $("turnoSerale").checked = !!e.turnoSerale;
+      $("inizioSerale").value = e.inizioSerale || "";
+      $("fineSerale").value = e.fineSerale || "";
+      $("attivita").value = e.attivita || "";
+      toggleSeraleBox();
+      document.querySelector('nav button[data-tab="registra"]').click();
+    }
+
+    function openDeleteModal(id) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      pendingDeleteId = id;
+      const h = calcEntryHours(e);
+      $("deleteSummary").innerHTML = `
+        <strong>Data:</strong> ${formatDateDMA(e.data)}<br/>
+        <strong>Orario:</strong> ${e.inizio} - ${e.fine}<br/>
+        <strong>Pausa pranzo:</strong> ${e.pausaPranzo ? "Sì (-30 min)" + (e.inizioPranzo ? " dalle " + e.inizioPranzo : "") : "No"}<br/>
+        <strong>Turno serale:</strong> ${e.turnoSerale ? "Sì (" + e.inizioSerale + " - " + e.fineSerale + ")" : "No"}<br/>
+        <strong>Totale ore:</strong> ${h.total.toFixed(2)} h<br/>
+        <strong>Attività:</strong> ${e.attivita || "—"}
+      `;
+      $("deleteModal").classList.add("open");
+    }
+
+    $("btnCancelDelete").addEventListener("click", () => {
+      pendingDeleteId = null;
+      $("deleteModal").classList.remove("open");
+    });
+
+    $("btnConfirmDelete").addEventListener("click", () => {
+      if (!pendingDeleteId) return;
+      entries = entries.filter((x) => x.id !== pendingDeleteId);
+      pendingDeleteId = null;
+      $("deleteModal").classList.remove("open");
+      saveAll();
       renderAll();
     });
 
-    $("btn-reset").addEventListener("click", () => {
-      delete $("btn-salva").dataset.editId;
-      $("data").value = todayStr;
-      $("inizio").value = "08:00";
-      $("fine").value = "17:00";
-      $("pranzo").checked = false;
-      $("pranzo-inizio").value = "";
-      $("desc").value = "";
-      updatePreview();
-    });
-
-    function renderMeta() {
-      const totOre = state.entries.reduce((s, e) => s + (Number(e.ore) || 0), 0);
-      const { tariffa, comunicate, pagate } = state.meta;
-      $("tariffa").value = tariffa;
-      $("ore-comunicate").value = comunicate;
-      $("ore-pagate").value = pagate;
-      $("kpi-totale").textContent = totOre.toFixed(2) + " h";
-      $("kpi-valore").textContent = (totOre * tariffa).toFixed(2) + " €";
-      $("kpi-da-comunicare").textContent = Math.max(0, totOre - comunicate).toFixed(2) + " h";
-      $("kpi-da-pagare").textContent = Math.max(0, comunicate - pagate).toFixed(2) + " h";
+    function toggleStato(id, campo) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      e[campo] = !e[campo];
+      saveAll();
+      renderAll();
     }
-
-    $("btn-salva-meta").addEventListener("click", () => {
-      state.meta = {
-        tariffa: Math.max(0, Number($("tariffa").value) || 0),
-        comunicate: Math.max(0, Number($("ore-comunicate").value) || 0),
-        pagate: Math.max(0, Number($("ore-pagate").value) || 0)
-      };
-      saveState();
-      renderMeta();
-    });
-
-    function filteredEntries() {
-      const dal = $("pdf-dal").value;
-      const al = $("pdf-al").value;
-      return [...state.entries]
-        .filter(e => (!dal || e.data >= dal) && (!al || e.data <= al))
-        .sort((a, b) => a.data.localeCompare(b.data));
-    }
-
-    function renderPdfPreview() {
-      const rows = filteredEntries();
-      const tot = rows.reduce((s, e) => s + e.ore, 0);
-      $("pdf-tbody").innerHTML = rows.map(e => `
-        <tr>
-          <td>${e.data}</td>
-          <td>${e.inizio}–${e.fine}</td>
-          <td>${e.pranzo ? "Sì" : "No"}</td>
-          <td>${e.ore.toFixed(2)} h</td>
-          <td>${(e.desc || "").replace(/</g, "&lt;")}</td>
-        </tr>
-      `).join("");
-      $("pdf-totale").textContent = tot.toFixed(2) + " h";
-    }
-
-    ["pdf-dal", "pdf-al"].forEach(id => $(id).addEventListener("change", renderPdfPreview));
-
-    $("btn-pdf").addEventListener("click", () => {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const rows = filteredEntries();
-      const tot = rows.reduce((s, e) => s + e.ore, 0);
-      doc.text(`Report OreLavoro (${$("pdf-dal").value || "..."} - ${$("pdf-al").value || "..."})`, 14, 16);
-      doc.autoTable({
-        startY: 22,
-        head: [["Data", "Orario", "Pranzo", "Ore", "Descrizione"]],
-        body: rows.map(e => [e.data, `${e.inizio}-${e.fine}`, e.pranzo ? "Sì (-30m)" : "No", e.ore.toFixed(2), e.desc || ""])
-      });
-      const y = (doc.lastAutoTable?.finalY || 30) + 10;
-      doc.text(`Totale ore intervallo: ${tot.toFixed(2)} h`, 14, y);
-      doc.save(`orelavoro_${$("pdf-dal").value || "inizio"}_${$("pdf-al").value || "fine"}.pdf`);
-    });
-
-    $("btn-export-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `orelavoro_backup_${todayStr}.json`;
-      a.click();
-    });
-
-    $("input-import-json").addEventListener("change", async ev => {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed.entries)) {
-          state = loadState();
-          state.entries = parsed.entries;
-          state.meta = {
-            tariffa: Number(parsed.meta?.tariffa) || 0,
-            comunicate: Number(parsed.meta?.comunicate) || 0,
-            pagate: Number(parsed.meta?.pagate) || 0
-          };
-          saveState();
-          renderAll();
-        }
-      } catch {}
-    });
-
-    document.querySelectorAll("nav button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        btn.classList.add("active");
-        $(btn.dataset.tab).classList.add("active");
-      });
-    });
 
     function renderAll() {
-      updatePreview();
-      renderEntries();
-      renderMeta();
-      renderPdfPreview();
+      let totOrd = 0, totSer = 0, totAll = 0;
+      const tbody = $("tabellaRiepilogoOre");
+      tbody.innerHTML = "";
+
+      entries.forEach((e) => {
+        const h = calcEntryHours(e);
+        totOrd += h.ord;
+        totSer += h.serale;
+        totAll += h.total;
+
+        const statoHtml = `
+          <span class="badge ${e.comunicato ? "ok" : "warn"}" style="cursor:pointer;" onclick="toggleStato('${e.id}','comunicato')">
+            ${e.comunicato ? "Com." : "Da com."}
+          </span>
+          <span class="badge ${e.pagato ? "ok" : "no"}" style="cursor:pointer;" onclick="toggleStato('${e.id}','pagato')">
+            ${e.pagato ? "Pagato" : "Da pag."}
+          </span>
+        `;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${formatDateDMA(e.data)}</td>
+          <td>${e.inizio}–${e.fine}</td>
+          <td>${e.pausaPranzo ? "-30m" : "No"}</td>
+          <td>${e.turnoSerale ? `${e.inizioSerale}–${e.fineSerale} (${h.serale.toFixed(2)}h)` : "—"}</td>
+          <td><strong>${h.total.toFixed(2)} h</strong></td>
+          <td>${e.attivita || "—"}</td>
+          <td>${statoHtml}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn secondary sm" onclick="startEdit('${e.id}')">Modifica</button>
+            <button class="btn danger sm" onclick="openDeleteModal('${e.id}')">Elimina</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      $("kpiGiorni").textContent = String(entries.length);
+      $("kpiOrd").textContent = totOrd.toFixed(2) + " h";
+      $("kpiSerali").textContent = totSer.toFixed(2) + " h";
+      $("kpiTotOre").textContent = totAll.toFixed(2) + " h";
+
+      $("tariffa").value = config.tariffa ?? 15;
+      $("oreComunicate").value = config.oreComunicate ?? 0;
+      $("orePagate").value = config.orePagate ?? 0;
+
+      const maturato = totAll * (Number(config.tariffa) || 0);
+      const resCom = Math.max(0, totAll - (Number(config.oreComunicate) || 0));
+      const resPag = Math.max(0, totAll - (Number(config.orePagate) || 0));
+
+      $("kpiMaturato").textContent = maturato.toFixed(2) + " €";
+      $("kpiResCom").textContent = resCom.toFixed(2) + " h";
+      $("kpiResPag").textContent = resPag.toFixed(2) + " h";
     }
 
-    renderAll();
-  </script>
-</body>
-</html>
+    $("btnSalvaConti").addEventListener("click", () => {
+      config.tariffa = Number($("tariffa").value) || 0;
+      config.oreComunicate = Number($("oreComunicate").value) || 0;
+      config.orePagate = Number($("orePagate").value) || 0;
+      saveAll();
+      renderAll();
+      alert("Impostazioni salvate.");
+    });
+
+    //
+    
