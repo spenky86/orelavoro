@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OreLavoro</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1565c0;
+      --primary-dark: #0d47a1;
+      --text: #1c2430;
+      --muted: #5f6c7b;
+      --border: #dce3ec;
+      --ok: #2e7d32;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    main { max-width: 760px; margin: 14px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+    .row-check input { width: auto; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn:active { background: var(--primary-dark); }
+    .btn-secondary { background: #e9eff6; color: var(--text); }
+    .btn-danger { background: #c62828; color: #fff; }
+    .kpi { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); }
+    .entry {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .entry:first-child { border-top: none; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .actions-inline { display: flex; gap: 6px; }
+    .actions-inline button { width: auto; padding: 6px 10px; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 20;
+    }
+    nav button {
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      padding: 12px 6px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+  </style>
+</head>
+<body>
+  <header><h1>OreLavoro</h1></header>
+
+  <main>
+    <!-- TAB 1: REGISTRO -->
+    <section id="tab-registro" class="tab active">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="data">Data</label>
+            <input type="date" id="data" />
+          </div>
+          <div>
+            <label for="calc-preview">Ore calcolate</label>
+            <div id="calc-preview" class="kpi">0.00 h</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="inizio">Inizio lavoro</label>
+            <input type="time" id="inizio" value="08:00" />
+          </div>
+          <div>
+            <label for="fine">Fine lavoro</label>
+            <input type="time" id="fine" value="17:00" />
+          </div>
+        </div>
+
+        <div class="row-check">
+          <input type="checkbox" id="pranzo" />
+          <label for="pranzo" style="margin:0;">Pausa pranzo (-30 min)</label>
+        </div>
+
+        <div id="pranzo-ora-box" style="display:none; margin-bottom:10px;">
+          <label for="pranzo-inizio">Ora inizio pranzo (opzionale)</label>
+          <input type="time" id="pranzo-inizio" />
+        </div>
+
+        <label for="desc">Descrizione attività</label>
+        <textarea id="desc" placeholder="Cosa hai fatto oggi..."></textarea>
+
+        <button class="btn" id="btn-salva">Salva giornata</button>
+        <button class="btn btn-secondary" id="btn-reset" type="button">Nuova voce / Reset</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Giorni registrati</h3>
+        <div id="lista-giorni"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIEPILOGO -->
+    <section id="tab-riepilogo" class="tab">
+      <div class="card grid-2">
+        <div>
+          <div class="muted">Totale ore fatte</div>
+          <div id="kpi-totale" class="kpi">0.00 h</div>
+        </div>
+        <div>
+          <div class="muted">Valore totale stimato</div>
+          <div id="kpi-valore" class="kpi">0.00 €</div>
+        </div>
+        <div>
+          <div class="muted">Ancora da comunicare</div>
+          <div id="kpi-da-comunicare" class="kpi">0.00 h</div>
+        </div>
+        <div>
+          <div class="muted">Ancora da pagare (su comunicate)</div>
+          <div id="kpi-da-pagare" class="kpi">0.00 h</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="tariffa">Tariffa oraria (€/h)</label>
+            <input type="number" step="0.01" min="0" id="tariffa" value="0" />
+          </div>
+          <div>
+            <label for="ore-comunicate">Ore comunicate (totale)</label>
+            <input type="number" step="0.01" min="0" id="ore-comunicate" value="0" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="ore-pagate">Ore pagate (totale)</label>
+          <input type="number" step="0.01" min="0" id="ore-pagate" value="0" />
+        </div>
+        <button class="btn" id="btn-salva-meta">Salva impostazioni e totali</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Backup dati</h3>
+        <div class="grid-2">
+          <button class="btn btn-secondary" id="btn-export-json" type="button">Esporta JSON</button>
+          <label class="btn btn-secondary" style="text-align:center; margin-top:8px; cursor:pointer;">
+            Ripristina JSON
+            <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PDF -->
+    <section id="tab-pdf" class="tab">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="pdf-dal">Dal</label>
+            <input type="date" id="pdf-dal" />
+          </div>
+          <div>
+            <label for="pdf-al">Al</label>
+            <input type="date" id="pdf-al" />
+          </div>
+        </div>
+        <button class="btn" id="btn-pdf">Scarica PDF intervallo</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Anteprima intervallo</h3>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Orario</th><th>Pranzo</th><th>Ore</th><th>Descrizione</th></tr>
+          </thead>
+          <tbody id="pdf-tbody"></tbody>
+        </table>
+        <div style="margin-top:10px; font-weight:700;">Totale intervallo: <span id="pdf-totale">0.00 h</span></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="tab-registro">Registro</button>
+    <button data-tab="tab-riepilogo">Riepilogo</button>
+    <button data-tab="tab-pdf">PDF</button>
+  </nav>
+
+  <script>
+    const KEY = "orelavoro_v1";
+    const defaultState = {
+      entries: [],
+      meta: { tariffa: 0, comunicate: 0, pagate: 0 }
+    };
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY));
+        return {
+          entries: Array.isArray(raw?.entries) ? raw.entries : [],
+          meta: {
+            tariffa: Number(raw?.meta?.tariffa) || 0,
+            comunicate: Number(raw?.meta?.comunicate) || 0,
+            pagate: Number(raw?.meta?.pagate) || 0
+          }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+    function toMin(t) {
+      if (!t || !t.includes(":")) return null;
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function calcHours(inizio, fine, pranzo) {
+      const s = toMin(inizio);
+      const e = toMin(fine);
+      if (s === null || e === null) return 0;
+      let diff = e - s;
+      if (diff < 0) diff += 1440;
+      if (pranzo) diff = Math.max(0, diff - 30);
+      return +(diff / 60).toFixed(2);
+    }
+
+    const $ = id => document.getElementById(id);
+    const todayStr = new Date().toISOString().slice(0, 10);
+    $("data").value = todayStr;
+    $("pdf-dal").value = todayStr.slice(0, 8) + "01";
+    $("pdf-al").value = todayStr;
+
+    function updatePreview() {
+      const hasPranzo = $("pranzo").checked;
+      $("pranzo-ora-box").style.display = hasPranzo ? "block" : "none";
+      const h = calcHours($("inizio").value, $("fine").value, hasPranzo);
+      $("calc-preview").textContent = h.toFixed(2) + " h";
+    }
+
+    ["inizio", "fine", "pranzo"].forEach(id => $(id).addEventListener("input", updatePreview));
+    $("pranzo").addEventListener("change", updatePreview);
+
+    function renderEntries() {
+      const sorted = [...state.entries].sort((a, b) => b.data.localeCompare(a.data));
+      $("lista-giorni").innerHTML = sorted.length ? sorted.map(e => `
+        <div class="entry">
+          <div>
+            <strong>${e.data}</strong> · ${e.inizio}–${e.fine} · <strong>${e.ore.toFixed(2)} h</strong>
+            ${e.pranzo ? `<span class="muted">(pranzo -30m${e.pranzoInizio ? " alle " + e.pranzoInizio : ""})</span>` : ""}
+            <div class="muted">${(e.desc || "").replace(/</g, "&lt;")}</div>
+          </div>
+          <div class="actions-inline">
+            <button class="btn-secondary" onclick="editEntry('${e.id}')">Modifica</button>
+            <button class="btn-danger" onclick="delEntry('${e.id}')">Elimina</button>
+          </div>
+        </div>
+      `).join("") : `<div class="muted">Nessuna giornata registrata.</div>`;
+    }
+
+    window.editEntry = function(id) {
+      const e = state.entries.find(x => x.id === id);
+      if (!e) return;
+      $("data").value = e.data;
+      $("inizio").value = e.inizio;
+      $("fine").value = e.fine;
+      $("pranzo").checked = !!e.pranzo;
+      $("pranzo-inizio").value = e.pranzoInizio || "";
+      $("desc").value = e.desc || "";
+      $("btn-salva").dataset.editId = e.id;
+      updatePreview();
+      document.querySelector('nav button[data-tab="tab-registro"]').click();
+    };
+
+    window.delEntry = function(id) {
+      state.entries = state.entries.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    $("btn-salva").addEventListener("click", () => {
+      const data = $("data").value;
+      const inizio = $("inizio").value;
+      const fine = $("fine").value;
+      if (!data || !inizio || !fine) return;
+      const pranzo = $("pranzo").checked;
+      const pranzoInizio = pranzo ? $("pranzo-inizio").value : "";
+      const desc = $("desc").value.trim();
+      const ore = calcHours(inizio, fine, pranzo);
+      const editId = $("btn-salva").dataset.editId;
+
+      if (editId) {
+        state.entries = state.entries.map(x => x.id === editId ? { ...x, data, inizio, fine, pranzo, pranzoInizio, desc, ore } : x);
+        delete $("btn-salva").dataset.editId;
+      } else {
+        state.entries.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), data, inizio, fine, pranzo, pranzoInizio, desc, ore });
+      }
+      saveState();
+      renderAll();
+    });
+
+    $("btn-reset").addEventListener("click", () => {
+      delete $("btn-salva").dataset.editId;
+      $("data").value = todayStr;
+      $("inizio").value = "08:00";
+      $("fine").value = "17:00";
+      $("pranzo").checked = false;
+      $("pranzo-inizio").value = "";
+      $("desc").value = "";
+      updatePreview();
+    });
+
+    function renderMeta() {
+      const totOre = state.entries.reduce((s, e) => s + (Number(e.ore) || 0), 0);
+      const { tariffa, comunicate, pagate } = state.meta;
+      $("tariffa").value = tariffa;
+      $("ore-comunicate").value = comunicate;
+      $("ore-pagate").value = pagate;
+      $("kpi-totale").textContent = totOre.toFixed(2) + " h";
+      $("kpi-valore").textContent = (totOre * tariffa).toFixed(2) + " €";
+      $("kpi-da-comunicare").textContent = Math.max(0, totOre - comunicate).toFixed(2) + " h";
+      $("kpi-da-pagare").textContent = Math.max(0, comunicate - pagate).toFixed(2) + " h";
+    }
+
+    $("btn-salva-meta").addEventListener("click", () => {
+      state.meta = {
+        tariffa: Math.max(0, Number($("tariffa").value) || 0),
+        comunicate: Math.max(0, Number($("ore-comunicate").value) || 0),
+        pagate: Math.max(0, Number($("ore-pagate").value) || 0)
+      };
+      saveState();
+      renderMeta();
+    });
+
+    function filteredEntries() {
+      const dal = $("pdf-dal").value;
+      const al = $("pdf-al").value;
+      return [...state.entries]
+        .filter(e => (!dal || e.data >= dal) && (!al || e.data <= al))
+        .sort((a, b) => a.data.localeCompare(b.data));
+    }
+
+    function renderPdfPreview() {
+      const rows = filteredEntries();
+      const tot = rows.reduce((s, e) => s + e.ore, 0);
+      $("pdf-tbody").innerHTML = rows.map(e => `
+        <tr>
+          <td>${e.data}</td>
+          <td>${e.inizio}–${e.fine}</td>
+          <td>${e.pranzo ? "Sì" : "No"}</td>
+          <td>${e.ore.toFixed(2)} h</td>
+          <td>${(e.desc || "").replace(/</g, "&lt;")}</td>
+        </tr>
+      `).join("");
+      $("pdf-totale").textContent = tot.toFixed(2) + " h";
+    }
+
+    ["pdf-dal", "pdf-al"].forEach(id => $(id).addEventListener("change", renderPdfPreview));
+
+    $("btn-pdf").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const rows = filteredEntries();
+      const tot = rows.reduce((s, e) => s + e.ore, 0);
+      doc.text(`Report OreLavoro (${$("pdf-dal").value || "..."} - ${$("pdf-al").value || "..."})`, 14, 16);
+      doc.autoTable({
+        startY: 22,
+        head: [["Data", "Orario", "Pranzo", "Ore", "Descrizione"]],
+        body: rows.map(e => [e.data, `${e.inizio}-${e.fine}`, e.pranzo ? "Sì (-30m)" : "No", e.ore.toFixed(2), e.desc || ""])
+      });
+      const y = (doc.lastAutoTable?.finalY || 30) + 10;
+      doc.text(`Totale ore intervallo: ${tot.toFixed(2)} h`, 14, y);
+      doc.save(`orelavoro_${$("pdf-dal").value || "inizio"}_${$("pdf-al").value || "fine"}.pdf`);
+    });
+
+    $("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `orelavoro_backup_${todayStr}.json`;
+      a.click();
+    });
+
+    $("input-import-json").addEventListener("change", async ev => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.entries)) {
+          state = loadState();
+          state.entries = parsed.entries;
+          state.meta = {
+            tariffa: Number(parsed.meta?.tariffa) || 0,
+            comunicate: Number(parsed.meta?.comunicate) || 0,
+            pagate: Number(parsed.meta?.pagate) || 0
+          };
+          saveState();
+          renderAll();
+        }
+      } catch {}
+    });
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderAll() {
+      updatePreview();
+      renderEntries();
+      renderMeta();
+      renderPdfPreview();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
