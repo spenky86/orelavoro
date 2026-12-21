@@ -2,20 +2,21 @@
   "name": "OreLavoro",
   "short_name": "OreLavoro",
   "description": "Registro ore lavorative con pausa pranzo, riepilogo pagamenti ed esportazione PDF.",
-  "start_url": "https://spenky86.github.io/orelavoro/",
-  "scope": "https://spenky86.github.io/orelavoro/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f4f6f9",
   "theme_color": "#1565c0",
   "icons": [
     {
-      "src": "https://spenky86.github.io/orelavoro/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://spenky86.github.io/orelavoro/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
