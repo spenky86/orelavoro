@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OreLavoro</title>
-  <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="manifest" href="./manifest.json?v=4" />
   <meta name="theme-color" content="#1565c0" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -72,6 +72,7 @@
       margin-top: 10px;
       font-weight: 600;
       color: var(--text);
+      cursor: pointer;
     }
     .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
     .serale-box {
@@ -146,8 +147,8 @@
     <nav>
       <button type="button" data-tab="registra" class="active">Registra</button>
       <button type="button" data-tab="riepilogo-ore">Riepilogo ore</button>
-      <button type="button" data-tab="totali">Pagamenti &amp; Totali</button>
       <button type="button" data-tab="pdf">PDF &amp; Backup</button>
+      <button type="button" data-tab="impostazioni">Impostazioni</button>
     </nav>
   </header>
 
@@ -211,7 +212,7 @@
       </div>
     </section>
 
-    <!-- NUOVA SEZIONE: RIEPILOGO ORE -->
+    <!-- RIEPILOGO ORE -->
     <section id="tab-riepilogo-ore">
       <div class="card">
         <h2 style="margin-top:0;">Riepilogo ore (tutte le giornate)</h2>
@@ -231,6 +232,21 @@
           <div class="kpi">
             <div>Totale generale</div>
             <div class="val" id="kpiTotOre">0.00 h</div>
+          </div>
+        </div>
+
+        <div id="kpiEconomiciBox" class="kpis" style="margin-bottom:14px;display:none;">
+          <div class="kpi">
+            <div>Totale maturato</div>
+            <div class="val" id="kpiMaturato">0.00 €</div>
+          </div>
+          <div class="kpi">
+            <div>Residuo da comunicare</div>
+            <div class="val" id="kpiResCom">0.00 h</div>
+          </div>
+          <div class="kpi">
+            <div>Residuo da pagare</div>
+            <div class="val" id="kpiResPag">0.00 h</div>
           </div>
         </div>
 
@@ -254,47 +270,6 @@
       </div>
     </section>
 
-    <!-- PAGAMENTI E TOTALI -->
-    <section id="tab-totali">
-      <div class="card">
-        <h2 style="margin-top:0;">Tariffa e gestione pagamenti</h2>
-        <div class="grid">
-          <div>
-            <label for="tariffa">Tariffa oraria (€/h)</label>
-            <input type="number" id="tariffa" step="0.5" min="0" value="15" />
-          </div>
-          <div>
-            <label for="oreComunicate">Ore comunicate (h)</label>
-            <input type="number" id="oreComunicate" step="0.25" min="0" value="0" />
-          </div>
-          <div>
-            <label for="orePagate">Ore pagate (h)</label>
-            <input type="number" id="orePagate" step="0.25" min="0" value="0" />
-          </div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn" id="btnSalvaConti">Salva impostazioni conti</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="kpis">
-          <div class="kpi">
-            <div>Totale maturato</div>
-            <div class="val" id="kpiMaturato">0.00 €</div>
-          </div>
-          <div class="kpi">
-            <div>Residuo da comunicare</div>
-            <div class="val" id="kpiResCom">0.00 h</div>
-          </div>
-          <div class="kpi">
-            <div>Residuo da pagare</div>
-            <div class="val" id="kpiResPag">0.00 h</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- PDF & BACKUP -->
     <section id="tab-pdf">
       <div class="card">
@@ -313,7 +288,7 @@
           <button type="button" class="btn" id="btnPdf">Scarica PDF</button>
         </div>
         <p style="color:var(--muted);font-size:.85rem;margin-bottom:0;">
-          Nome file: <code>Piccina_Maicol_ore_dal_GG-MM-AAAA_al_GG-MM-AAAA.pdf</code>
+          Anteprima nome file: <code id="pdfPreviewName">Piccina_Maicol_ore_dal_GG-MM-AAAA_al_GG-MM-AAAA.pdf</code>
         </p>
       </div>
 
@@ -325,6 +300,51 @@
             Ripristina JSON
             <input type="file" id="fileImportJson" accept="application/json" style="display:none;" />
           </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPOSTAZIONI (ULTIMA SEZIONE) -->
+    <section id="tab-impostazioni">
+      <div class="card">
+        <h2 style="margin-top:0;">Profilo e PDF</h2>
+        <div class="grid">
+          <div>
+            <label for="nomeUtente">Cognome e Nome</label>
+            <input type="text" id="nomeUtente" placeholder="Es. Piccina Maicol" />
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:0;">
+          Usato per comporre il nome del PDF esportato (es. <code>Piccina_Maicol_ore_dal_...</code>).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Tariffa e gestione pagamenti</h2>
+        <label class="check-row" style="margin-top:0;margin-bottom:12px;">
+          <input type="checkbox" id="abilitaEconomia" />
+          Abilita tariffa oraria e conteggi economici
+        </label>
+
+        <div id="economiaCampi" style="display:none;">
+          <div class="grid">
+            <div>
+              <label for="tariffa">Tariffa oraria (€/h)</label>
+              <input type="number" id="tariffa" step="0.5" min="0" value="15" />
+            </div>
+            <div>
+              <label for="oreComunicate">Ore comunicate (h)</label>
+              <input type="number" id="oreComunicate" step="0.25" min="0" value="0" />
+            </div>
+            <div>
+              <label for="orePagate">Ore pagate (h)</label>
+              <input type="number" id="orePagate" step="0.25" min="0" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="btnSalvaImpostazioni">Salva impostazioni</button>
         </div>
       </div>
     </section>
@@ -348,7 +368,16 @@
     const KEY_CONFIG = "orelavoro_config_v1";
 
     let entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || "[]");
-    let config = JSON.parse(localStorage.getItem(KEY_CONFIG) || '{"tariffa":15,"oreComunicate":0,"orePagate":0}');
+    let config = Object.assign(
+      {
+        nomeUtente: "Piccina Maicol",
+        abilitaEconomia: true,
+        tariffa: 15,
+        oreComunicate: 0,
+        orePagate: 0
+      },
+      JSON.parse(localStorage.getItem(KEY_CONFIG) || "{}")
+    );
     let pendingDeleteId = null;
 
     const $ = (id) => document.getElementById(id);
@@ -364,12 +393,12 @@
       const e = toMinutes(end);
       if (s === null || e === null) return 0;
       let diff = e - s;
-      if (diff < 0) diff += 24 * 60; // gestisce sconfinamento oltre mezzanotte
+      if (diff < 0) diff += 24 * 60;
       return diff / 60;
     }
 
     function calcEntryHours(entry) {
-      let ord = Math.max(0, diffHours(entry.inizio, entry.fine) - (entry.pausaPranzo ? 0.5 : 0));
+      const ord = Math.max(0, diffHours(entry.inizio, entry.fine) - (entry.pausaPranzo ? 0.5 : 0));
       let serale = 0;
       if (entry.turnoSerale && entry.inizioSerale && entry.fineSerale) {
         serale = Math.max(0, diffHours(entry.inizioSerale, entry.fineSerale));
@@ -380,7 +409,7 @@
     function formatDateDMA(iso) {
       if (!iso) return "";
       const [y, m, d] = iso.split("-");
-      return `${d}-${m}-${y}`;
+      return `${d}-${m}-${y}`; }  function sanitizeFilePart(name) { const cleaned = (name \vert{}\vert{} "Utente") .trim() .replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ_-]+/g, "_") .replace(/^_+\vert{}_+$/g, ""); return cleaned \vert{}\vert{} "Utente"; }  function buildPdfFileName(dal, al) { const person = sanitizeFilePart(config.nomeUtente); return `${person}_ore_dal_${formatDateDMA(dal)}_al_${formatDateDMA(al)}.pdf`;
     }
 
     function saveAll() {
@@ -392,7 +421,18 @@
       $("seraleBox").classList.toggle("open", $("turnoSerale").checked);
     }
 
+    function toggleEconomiaCampi() {
+      $("economiaCampi").style.display = $("abilitaEconomia").checked ? "block" : "none";
+    }
+
     $("turnoSerale").addEventListener("change", toggleSeraleBox);
+    $("abilitaEconomia").addEventListener("change", toggleEconomiaCampi);
+    $("pdfDal").addEventListener("change", updatePdfPreview);
+    $("pdfAl").addEventListener("change", updatePdfPreview);
+
+    function updatePdfPreview() {
+      $("pdfPreviewName").textContent = buildPdfFileName($("pdfDal").value, $("pdfAl").value);
+    }
 
     // Navigazione schede
     document.querySelectorAll("nav button").forEach((btn) => {
@@ -493,100 +533,6 @@
       const h = calcEntryHours(e);
       $("deleteSummary").innerHTML = `
         <strong>Data:</strong> ${formatDateDMA(e.data)}<br/>
-        <strong>Orario:</strong> ${e.inizio} - ${e.fine}<br/>
+        <strong>Orario:</strong> ${e.inizio} -${e.fine}<br/>
         <strong>Pausa pranzo:</strong> ${e.pausaPranzo ? "Sì (-30 min)" + (e.inizioPranzo ? " dalle " + e.inizioPranzo : "") : "No"}<br/>
-        <strong>Turno serale:</strong> ${e.turnoSerale ? "Sì (" + e.inizioSerale + " - " + e.fineSerale + ")" : "No"}<br/>
-        <strong>Totale ore:</strong> ${h.total.toFixed(2)} h<br/>
-        <strong>Attività:</strong> ${e.attivita || "—"}
-      `;
-      $("deleteModal").classList.add("open");
-    }
-
-    $("btnCancelDelete").addEventListener("click", () => {
-      pendingDeleteId = null;
-      $("deleteModal").classList.remove("open");
-    });
-
-    $("btnConfirmDelete").addEventListener("click", () => {
-      if (!pendingDeleteId) return;
-      entries = entries.filter((x) => x.id !== pendingDeleteId);
-      pendingDeleteId = null;
-      $("deleteModal").classList.remove("open");
-      saveAll();
-      renderAll();
-    });
-
-    function toggleStato(id, campo) {
-      const e = entries.find((x) => x.id === id);
-      if (!e) return;
-      e[campo] = !e[campo];
-      saveAll();
-      renderAll();
-    }
-
-    function renderAll() {
-      let totOrd = 0, totSer = 0, totAll = 0;
-      const tbody = $("tabellaRiepilogoOre");
-      tbody.innerHTML = "";
-
-      entries.forEach((e) => {
-        const h = calcEntryHours(e);
-        totOrd += h.ord;
-        totSer += h.serale;
-        totAll += h.total;
-
-        const statoHtml = `
-          <span class="badge ${e.comunicato ? "ok" : "warn"}" style="cursor:pointer;" onclick="toggleStato('${e.id}','comunicato')">
-            ${e.comunicato ? "Com." : "Da com."}
-          </span>
-          <span class="badge ${e.pagato ? "ok" : "no"}" style="cursor:pointer;" onclick="toggleStato('${e.id}','pagato')">
-            ${e.pagato ? "Pagato" : "Da pag."}
-          </span>
-        `;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${formatDateDMA(e.data)}</td>
-          <td>${e.inizio}–${e.fine}</td>
-          <td>${e.pausaPranzo ? "-30m" : "No"}</td>
-          <td>${e.turnoSerale ? `${e.inizioSerale}–${e.fineSerale} (${h.serale.toFixed(2)}h)` : "—"}</td>
-          <td><strong>${h.total.toFixed(2)} h</strong></td>
-          <td>${e.attivita || "—"}</td>
-          <td>${statoHtml}</td>
-          <td style="white-space:nowrap;">
-            <button class="btn secondary sm" onclick="startEdit('${e.id}')">Modifica</button>
-            <button class="btn danger sm" onclick="openDeleteModal('${e.id}')">Elimina</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      $("kpiGiorni").textContent = String(entries.length);
-      $("kpiOrd").textContent = totOrd.toFixed(2) + " h";
-      $("kpiSerali").textContent = totSer.toFixed(2) + " h";
-      $("kpiTotOre").textContent = totAll.toFixed(2) + " h";
-
-      $("tariffa").value = config.tariffa ?? 15;
-      $("oreComunicate").value = config.oreComunicate ?? 0;
-      $("orePagate").value = config.orePagate ?? 0;
-
-      const maturato = totAll * (Number(config.tariffa) || 0);
-      const resCom = Math.max(0, totAll - (Number(config.oreComunicate) || 0));
-      const resPag = Math.max(0, totAll - (Number(config.orePagate) || 0));
-
-      $("kpiMaturato").textContent = maturato.toFixed(2) + " €";
-      $("kpiResCom").textContent = resCom.toFixed(2) + " h";
-      $("kpiResPag").textContent = resPag.toFixed(2) + " h";
-    }
-
-    $("btnSalvaConti").addEventListener("click", () => {
-      config.tariffa = Number($("tariffa").value) || 0;
-      config.oreComunicate = Number($("oreComunicate").value) || 0;
-      config.orePagate = Number($("orePagate").value) || 0;
-      saveAll();
-      renderAll();
-      alert("Impostazioni salvate.");
-    });
-
-    //
-    
+        <strong>Turno ser
