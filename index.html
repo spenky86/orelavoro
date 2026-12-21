@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OreLavoro</title>
-  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#1565c0" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -495,7 +497,7 @@
           `<strong>Data:</strong> ${escapeHtml(formatDateDMA(e.data))}<br/>` +
           `<strong>Orario:</strong> ${escapeHtml(e.inizio)} - ${escapeHtml(e.fine)}<br/>` +
           `<strong>Pausa pranzo:</strong> ${e.pausaPranzo ? "Sì (-30 min)" : "No"}<br/>` +
-          `<strong>Turno serale:</strong> ${e.turnoSerale ? `Sì (${escapeHtml(e.inizioSerale)} -${escapeHtml(e.fineSerale)})` : "No"}<br/>` +
+          `<strong>Turno serale:</strong> ${e.turnoSerale ? `Sì (${escapeHtml(e.inizioSerale)} - ${escapeHtml(e.fineSerale)})` : "No"}<br/>` +
           `<strong>Totale ore:</strong> ${h.total.toFixed(2)} h<br/>` +
           `<strong>Attività:</strong> ${escapeHtml(e.attivita || "—")}`;
         $("deleteModal").classList.add("open");
@@ -715,4 +717,32 @@
             const reader = new FileReader();
             reader.onload = () => {
               try {
-                const parsed = JSON.parse(String
+                const parsed = JSON.parse(String(reader.result));
+                if (Array.isArray(parsed.entries)) entries = parsed.entries;
+                if (parsed.config && typeof parsed.config === "object") {
+                  config = Object.assign({}, defaultConfig, parsed.config);
+                }
+                saveAll();
+                renderAll();
+                alert("Backup ripristinato.");
+              } catch {
+                alert("File JSON non valido.");
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          const oggi = new Date().toISOString().slice(0, 10);
+          $("data").value = oggi;
+          $("pdfDal").value = oggi.slice(0, 8) + "01";
+          $("pdfAl").value = oggi;
+          toggleSeraleBox();
+          renderAll();
+        } catch (err) {
+          showError(err?.message || String(err));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
