@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OreLavoro</title>
-  <link rel="manifest" href="./manifest.json?v=4" />
+  <link rel="manifest" href="./manifest.json?v=5" />
   <meta name="theme-color" content="#1565c0" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -43,6 +43,17 @@
       cursor: pointer;
     }
     nav button.active { background: #fff; color: var(--primary-dark); }
+    #errBanner {
+      display: none;
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-size: .9rem;
+    }
     main { max-width: 980px; margin: 16px auto; padding: 0 12px 48px; }
     section { display: none; }
     section.active { display: block; }
@@ -104,12 +115,11 @@
     table { width: 100%; border-collapse: collapse; font-size: .88rem; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 700; white-space: nowrap; }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .75rem; font-weight: 700; user-select: none; }
     .badge.ok { background: #e8f5e9; color: var(--ok); }
     .badge.warn { background: #fff3e0; color: #e65100; }
     .badge.no { background: #fee2e2; color: var(--danger); }
 
-    /* Modal conferma cancellazione */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -144,7 +154,7 @@
 <body>
   <header>
     <h1>OreLavoro</h1>
-    <nav>
+    <nav id="mainNav">
       <button type="button" data-tab="registra" class="active">Registra</button>
       <button type="button" data-tab="riepilogo-ore">Riepilogo ore</button>
       <button type="button" data-tab="pdf">PDF &amp; Backup</button>
@@ -152,8 +162,9 @@
     </nav>
   </header>
 
+  <div id="errBanner"></div>
+
   <main>
-    <!-- REGISTRAZIONE / MODIFICA -->
     <section id="tab-registra" class="active">
       <div class="card">
         <h2 id="formTitle" style="margin-top:0;">Nuova registrazione</h2>
@@ -212,42 +223,20 @@
       </div>
     </section>
 
-    <!-- RIEPILOGO ORE -->
     <section id="tab-riepilogo-ore">
       <div class="card">
         <h2 style="margin-top:0;">Riepilogo ore (tutte le giornate)</h2>
         <div class="kpis" style="margin-bottom:14px;">
-          <div class="kpi">
-            <div>Giornate segnate</div>
-            <div class="val" id="kpiGiorni">0</div>
-          </div>
-          <div class="kpi">
-            <div>Ore ordinarie nette</div>
-            <div class="val" id="kpiOrd">0.00 h</div>
-          </div>
-          <div class="kpi">
-            <div>Ore serali</div>
-            <div class="val" id="kpiSerali">0.00 h</div>
-          </div>
-          <div class="kpi">
-            <div>Totale generale</div>
-            <div class="val" id="kpiTotOre">0.00 h</div>
-          </div>
+          <div class="kpi"><div>Giornate segnate</div><div class="val" id="kpiGiorni">0</div></div>
+          <div class="kpi"><div>Ore ordinarie nette</div><div class="val" id="kpiOrd">0.00 h</div></div>
+          <div class="kpi"><div>Ore serali</div><div class="val" id="kpiSerali">0.00 h</div></div>
+          <div class="kpi"><div>Totale generale</div><div class="val" id="kpiTotOre">0.00 h</div></div>
         </div>
 
         <div id="kpiEconomiciBox" class="kpis" style="margin-bottom:14px;display:none;">
-          <div class="kpi">
-            <div>Totale maturato</div>
-            <div class="val" id="kpiMaturato">0.00 €</div>
-          </div>
-          <div class="kpi">
-            <div>Residuo da comunicare</div>
-            <div class="val" id="kpiResCom">0.00 h</div>
-          </div>
-          <div class="kpi">
-            <div>Residuo da pagare</div>
-            <div class="val" id="kpiResPag">0.00 h</div>
-          </div>
+          <div class="kpi"><div>Totale maturato</div><div class="val" id="kpiMaturato">0.00 €</div></div>
+          <div class="kpi"><div>Residuo da comunicare</div><div class="val" id="kpiResCom">0.00 h</div></div>
+          <div class="kpi"><div>Residuo da pagare</div><div class="val" id="kpiResPag">0.00 h</div></div>
         </div>
 
         <div class="table-wrap">
@@ -270,19 +259,12 @@
       </div>
     </section>
 
-    <!-- PDF & BACKUP -->
     <section id="tab-pdf">
       <div class="card">
         <h2 style="margin-top:0;">Esporta report PDF</h2>
         <div class="grid">
-          <div>
-            <label for="pdfDal">Dal</label>
-            <input type="date" id="pdfDal" />
-          </div>
-          <div>
-            <label for="pdfAl">Al</label>
-            <input type="date" id="pdfAl" />
-          </div>
+          <div><label for="pdfDal">Dal</label><input type="date" id="pdfDal" /></div>
+          <div><label for="pdfAl">Al</label><input type="date" id="pdfAl" /></div>
         </div>
         <div class="actions">
           <button type="button" class="btn" id="btnPdf">Scarica PDF</button>
@@ -304,7 +286,6 @@
       </div>
     </section>
 
-    <!-- IMPOSTAZIONI (ULTIMA SEZIONE) -->
     <section id="tab-impostazioni">
       <div class="card">
         <h2 style="margin-top:0;">Profilo e PDF</h2>
@@ -314,9 +295,6 @@
             <input type="text" id="nomeUtente" placeholder="Es. Piccina Maicol" />
           </div>
         </div>
-        <p style="color:var(--muted);font-size:.85rem;margin-bottom:0;">
-          Usato per comporre il nome del PDF esportato (es. <code>Piccina_Maicol_ore_dal_...</code>).
-        </p>
       </div>
 
       <div class="card">
@@ -328,29 +306,20 @@
 
         <div id="economiaCampi" style="display:none;">
           <div class="grid">
-            <div>
-              <label for="tariffa">Tariffa oraria (€/h)</label>
-              <input type="number" id="tariffa" step="0.5" min="0" value="15" />
-            </div>
-            <div>
-              <label for="oreComunicate">Ore comunicate (h)</label>
-              <input type="number" id="oreComunicate" step="0.25" min="0" value="0" />
-            </div>
-            <div>
-              <label for="orePagate">Ore pagate (h)</label>
-              <input type="number" id="orePagate" step="0.25" min="0" value="0" />
-            </div>
+            <div><label for="tariffa">Tariffa oraria (€/h)</label><input type="number" id="tariffa" step="0.5" min="0" value="15" /></div>
+            <div><label for="oreComunicate">Ore comunicate (h)</label><input type="number" id="oreComunicate" step="0.25" min="0" value="0" /></div>
+            <div><label for="orePagate">Ore pagate (h)</label><input type="number" id="orePagate" step="0.25" min="0" value="0" /></div>
           </div>
         </div>
 
         <div class="actions">
           <button type="button" class="btn" id="btnSalvaImpostazioni">Salva impostazioni</button>
+          <button type="button" class="btn danger" id="btnResetDati">Svuota tutte le giornate</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- POPUP CONFERMA CANCELLAZIONE -->
   <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
     <div class="modal">
       <h3 id="deleteTitle">Conferma cancellazione</h3>
@@ -364,175 +333,386 @@
   </div>
 
   <script>
-    const KEY_ENTRIES = "orelavoro_entries_v1";
-    const KEY_CONFIG = "orelavoro_config_v1";
+    (function () {
+      const KEY_ENTRIES = "orelavoro_entries_v1";
+      const KEY_CONFIG = "orelavoro_config_v1";
+      const $ = (id) => document.getElementById(id);
 
-    let entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || "[]");
-    let config = Object.assign(
-      {
+      function showError(msg) {
+        const b = $("errBanner");
+        if (!b) return;
+        b.style.display = "block";
+        b.textContent = "Errore JS: " + msg;
+      }
+
+      window.addEventListener("error", (ev) => showError(ev.message || "Errore sconosciuto"));
+
+      function safeParse(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      let entries = safeParse(KEY_ENTRIES, []);
+      if (!Array.isArray(entries)) entries = [];
+
+      const defaultConfig = {
         nomeUtente: "Piccina Maicol",
         abilitaEconomia: true,
         tariffa: 15,
         oreComunicate: 0,
         orePagate: 0
-      },
-      JSON.parse(localStorage.getItem(KEY_CONFIG) || "{}")
-    );
-    let pendingDeleteId = null;
-
-    const $ = (id) => document.getElementById(id);
-
-    function toMinutes(hhmm) {
-      if (!hhmm || !hhmm.includes(":")) return null;
-      const [h, m] = hhmm.split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function diffHours(start, end) {
-      const s = toMinutes(start);
-      const e = toMinutes(end);
-      if (s === null || e === null) return 0;
-      let diff = e - s;
-      if (diff < 0) diff += 24 * 60;
-      return diff / 60;
-    }
-
-    function calcEntryHours(entry) {
-      const ord = Math.max(0, diffHours(entry.inizio, entry.fine) - (entry.pausaPranzo ? 0.5 : 0));
-      let serale = 0;
-      if (entry.turnoSerale && entry.inizioSerale && entry.fineSerale) {
-        serale = Math.max(0, diffHours(entry.inizioSerale, entry.fineSerale));
-      }
-      return { ord, serale, total: ord + serale };
-    }
-
-    function formatDateDMA(iso) {
-      if (!iso) return "";
-      const [y, m, d] = iso.split("-");
-      return `${d}-${m}-${y}`; }  function sanitizeFilePart(name) { const cleaned = (name \vert{}\vert{} "Utente") .trim() .replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ_-]+/g, "_") .replace(/^_+\vert{}_+$/g, ""); return cleaned \vert{}\vert{} "Utente"; }  function buildPdfFileName(dal, al) { const person = sanitizeFilePart(config.nomeUtente); return `${person}_ore_dal_${formatDateDMA(dal)}_al_${formatDateDMA(al)}.pdf`;
-    }
-
-    function saveAll() {
-      localStorage.setItem(KEY_ENTRIES, JSON.stringify(entries));
-      localStorage.setItem(KEY_CONFIG, JSON.stringify(config));
-    }
-
-    function toggleSeraleBox() {
-      $("seraleBox").classList.toggle("open", $("turnoSerale").checked);
-    }
-
-    function toggleEconomiaCampi() {
-      $("economiaCampi").style.display = $("abilitaEconomia").checked ? "block" : "none";
-    }
-
-    $("turnoSerale").addEventListener("change", toggleSeraleBox);
-    $("abilitaEconomia").addEventListener("change", toggleEconomiaCampi);
-    $("pdfDal").addEventListener("change", updatePdfPreview);
-    $("pdfAl").addEventListener("change", updatePdfPreview);
-
-    function updatePdfPreview() {
-      $("pdfPreviewName").textContent = buildPdfFileName($("pdfDal").value, $("pdfAl").value);
-    }
-
-    // Navigazione schede
-    document.querySelectorAll("nav button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
-        btn.classList.add("active");
-        $("tab-" + btn.dataset.tab).classList.add("active");
-        renderAll();
-      });
-    });
-
-    function resetForm() {
-      $("editId").value = "";
-      $("formTitle").textContent = "Nuova registrazione";
-      $("btnAnnullaModifica").style.display = "none";
-      $("data").value = new Date().toISOString().slice(0, 10);
-      $("inizio").value = "08:00";
-      $("fine").value = "17:00";
-      $("inizioPranzo").value = "";
-      $("pausaPranzo").checked = true;
-      $("turnoSerale").checked = false;
-      $("inizioSerale").value = "";
-      $("fineSerale").value = "";
-      $("attivita").value = "";
-      toggleSeraleBox();
-    }
-
-    $("btnSalva").addEventListener("click", () => {
-      const data = $("data").value;
-      const inizio = $("inizio").value;
-      const fine = $("fine").value;
-      if (!data || !inizio || !fine) return alert("Compila data, inizio e fine lavoro.");
-
-      const turnoSerale = $("turnoSerale").checked;
-      const inizioSerale = turnoSerale ? $("inizioSerale").value : "";
-      const fineSerale = turnoSerale ? $("fineSerale").value : "";
-      if (turnoSerale && (!inizioSerale || !fineSerale)) {
-        return alert("Inserisci inizio e fine del turno serale.");
-      }
-
-      const payload = {
-        id: $("editId").value || String(Date.now()),
-        data,
-        inizio,
-        fine,
-        inizioPranzo: $("inizioPranzo").value,
-        pausaPranzo: $("pausaPranzo").checked,
-        turnoSerale,
-        inizioSerale,
-        fineSerale,
-        attivita: $("attivita").value.trim(),
-        comunicato: false,
-        pagato: false
       };
+      let config = Object.assign({}, defaultConfig, safeParse(KEY_CONFIG, {}));
+      let pendingDeleteId = null;
 
-      const idx = entries.findIndex((e) => e.id === payload.id);
-      if (idx >= 0) {
-        payload.comunicato = entries[idx].comunicato;
-        payload.pagato = entries[idx].pagato;
-        entries[idx] = payload;
-      } else {
-        entries.push(payload);
+      function escapeHtml(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
       }
 
-      entries.sort((a, b) => b.data.localeCompare(a.data));
-      saveAll();
-      resetForm();
-      renderAll();
-      document.querySelector('nav button[data-tab="riepilogo-ore"]').click();
-    });
+      function toMinutes(hhmm) {
+        if (!hhmm || !hhmm.includes(":")) return null;
+        const [h, m] = hhmm.split(":").map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
 
-    $("btnAnnullaModifica").addEventListener("click", resetForm);
+      function diffHours(start, end) {
+        const s = toMinutes(start);
+        const e = toMinutes(end);
+        if (s === null || e === null) return 0;
+        let diff = e - s;
+        if (diff < 0) diff += 24 * 60;
+        return diff / 60;
+      }
 
-    function startEdit(id) {
-      const e = entries.find((x) => x.id === id);
-      if (!e) return;
-      $("editId").value = e.id;
-      $("formTitle").textContent = "Modifica registrazione (" + formatDateDMA(e.data) + ")";
-      $("btnAnnullaModifica").style.display = "inline-block";
-      $("data").value = e.data;
-      $("inizio").value = e.inizio;
-      $("fine").value = e.fine;
-      $("inizioPranzo").value = e.inizioPranzo || "";
-      $("pausaPranzo").checked = !!e.pausaPranzo;
-      $("turnoSerale").checked = !!e.turnoSerale;
-      $("inizioSerale").value = e.inizioSerale || "";
-      $("fineSerale").value = e.fineSerale || "";
-      $("attivita").value = e.attivita || "";
-      toggleSeraleBox();
-      document.querySelector('nav button[data-tab="registra"]').click();
-    }
+      function calcEntryHours(entry) {
+        const ord = Math.max(0, diffHours(entry.inizio, entry.fine) - (entry.pausaPranzo ? 0.5 : 0));
+        let serale = 0;
+        if (entry.turnoSerale && entry.inizioSerale && entry.fineSerale) {
+          serale = Math.max(0, diffHours(entry.inizioSerale, entry.fineSerale));
+        }
+        return { ord, serale, total: ord + serale };
+      }
 
-    function openDeleteModal(id) {
-      const e = entries.find((x) => x.id === id);
-      if (!e) return;
-      pendingDeleteId = id;
-      const h = calcEntryHours(e);
-      $("deleteSummary").innerHTML = `
-        <strong>Data:</strong> ${formatDateDMA(e.data)}<br/>
-        <strong>Orario:</strong> ${e.inizio} -${e.fine}<br/>
-        <strong>Pausa pranzo:</strong> ${e.pausaPranzo ? "Sì (-30 min)" + (e.inizioPranzo ? " dalle " + e.inizioPranzo : "") : "No"}<br/>
-        <strong>Turno ser
+      function formatDateDMA(iso) {
+        if (!iso || !iso.includes("-")) return iso || "";
+        const [y, m, d] = iso.split("-");
+        return `${d}-${m}-${y}`;
+      }
+
+      function sanitizeFilePart(name) {
+        const cleaned = String(name || "Utente")
+          .trim()
+          .replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        return cleaned || "Utente";
+      }
+
+      function buildPdfFileName(dal, al) {
+        return `${sanitizeFilePart(config.nomeUtente)}_ore_dal_${formatDateDMA(dal)}_al_${formatDateDMA(al)}.pdf`;
+      }
+
+      function saveAll() {
+        try {
+          localStorage.setItem(KEY_ENTRIES, JSON.stringify(entries));
+          localStorage.setItem(KEY_CONFIG, JSON.stringify(config));
+        } catch (e) {
+          showError("Impossibile salvare in localStorage: " + e.message);
+        }
+      }
+
+      function toggleSeraleBox() {
+        $("seraleBox").classList.toggle("open", $("turnoSerale").checked);
+      }
+
+      function toggleEconomiaCampi() {
+        $("economiaCampi").style.display = $("abilitaEconomia").checked ? "block" : "none";
+      }
+
+      function updatePdfPreview() {
+        $("pdfPreviewName").textContent = buildPdfFileName($("pdfDal").value, $("pdfAl").value);
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll("#mainNav button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll("main > section").forEach((s) => {
+          s.classList.toggle("active", s.id === "tab-" + tabName);
+        });
+        renderAll();
+      }
+
+      function resetForm() {
+        $("editId").value = "";
+        $("formTitle").textContent = "Nuova registrazione";
+        $("btnAnnullaModifica").style.display = "none";
+        $("data").value = new Date().toISOString().slice(0, 10);
+        $("inizio").value = "08:00";
+        $("fine").value = "17:00";
+        $("inizioPranzo").value = "";
+        $("pausaPranzo").checked = true;
+        $("turnoSerale").checked = false;
+        $("inizioSerale").value = "";
+        $("fineSerale").value = "";
+        $("attivita").value = "";
+        toggleSeraleBox();
+      }
+
+      function startEdit(id) {
+        const e = entries.find((x) => x.id === id);
+        if (!e) return;
+        $("editId").value = e.id;
+        $("formTitle").textContent = "Modifica registrazione (" + formatDateDMA(e.data) + ")";
+        $("btnAnnullaModifica").style.display = "inline-block";
+        $("data").value = e.data;
+        $("inizio").value = e.inizio;
+        $("fine").value = e.fine;
+        $("inizioPranzo").value = e.inizioPranzo || "";
+        $("pausaPranzo").checked = !!e.pausaPranzo;
+        $("turnoSerale").checked = !!e.turnoSerale;
+        $("inizioSerale").value = e.inizioSerale || "";
+        $("fineSerale").value = e.fineSerale || "";
+        $("attivita").value = e.attivita || "";
+        toggleSeraleBox();
+        switchTab("registra");
+      }
+
+      function openDeleteModal(id) {
+        const e = entries.find((x) => x.id === id);
+        if (!e) return;
+        pendingDeleteId = id;
+        const h = calcEntryHours(e);
+        $("deleteSummary").innerHTML =
+          `<strong>Data:</strong> ${escapeHtml(formatDateDMA(e.data))}<br/>` +
+          `<strong>Orario:</strong> ${escapeHtml(e.inizio)} - ${escapeHtml(e.fine)}<br/>` +
+          `<strong>Pausa pranzo:</strong> ${e.pausaPranzo ? "Sì (-30 min)" : "No"}<br/>` +
+          `<strong>Turno serale:</strong> ${e.turnoSerale ? `Sì (${escapeHtml(e.inizioSerale)} -${escapeHtml(e.fineSerale)})` : "No"}<br/>` +
+          `<strong>Totale ore:</strong> ${h.total.toFixed(2)} h<br/>` +
+          `<strong>Attività:</strong> ${escapeHtml(e.attivita || "—")}`;
+        $("deleteModal").classList.add("open");
+      }
+
+      function renderAll() {
+        let totOrd = 0, totSer = 0, totAll = 0;
+        const tbody = $("tabellaRiepilogoOre");
+        tbody.innerHTML = "";
+
+        entries.forEach((e) => {
+          const h = calcEntryHours(e);
+          totOrd += h.ord;
+          totSer += h.serale;
+          totAll += h.total;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td>${escapeHtml(formatDateDMA(e.data))}</td>` +
+            `<td>${escapeHtml(e.inizio)}–${escapeHtml(e.fine)}</td>` +
+            `<td>${e.pausaPranzo ? "-30m" : "No"}</td>` +
+            `<td>${e.turnoSerale ? `${escapeHtml(e.inizioSerale)}–${escapeHtml(e.fineSerale)} (${h.serale.toFixed(2)}h)` : "—"}</td>` +
+            `<td><strong>${h.total.toFixed(2)} h</strong></td>` +
+            `<td>${escapeHtml(e.attivita || "—")}</td>` +
+            `<td>` +
+              `<span class="badge ${e.comunicato ? "ok" : "warn"}" style="cursor:pointer;" data-action="toggle-com" data-id="${escapeHtml(e.id)}">${e.comunicato ? "Com." : "Da com."}</span> ` +
+              `<span class="badge ${e.pagato ? "ok" : "no"}" style="cursor:pointer;" data-action="toggle-pag" data-id="${escapeHtml(e.id)}">${e.pagato ? "Pagato" : "Da pag."}</span>` +
+            `</td>` +
+            `<td style="white-space:nowrap;">` +
+              `<button type="button" class="btn secondary sm" data-action="edit" data-id="${escapeHtml(e.id)}">Modifica</button> ` +
+              `<button type="button" class="btn danger sm" data-action="delete" data-id="${escapeHtml(e.id)}">Elimina</button>` +
+            `</td>`;
+          tbody.appendChild(tr);
+        });
+
+        $("kpiGiorni").textContent = String(entries.length);
+        $("kpiOrd").textContent = totOrd.toFixed(2) + " h";
+        $("kpiSerali").textContent = totSer.toFixed(2) + " h";
+        $("kpiTotOre").textContent = totAll.toFixed(2) + " h";
+
+        $("nomeUtente").value = config.nomeUtente ?? "Piccina Maicol";
+        $("abilitaEconomia").checked = !!config.abilitaEconomia;
+        $("tariffa").value = config.tariffa ?? 15;
+        $("oreComunicate").value = config.oreComunicate ?? 0;
+        $("orePagate").value = config.orePagate ?? 0;
+        toggleEconomiaCampi();
+
+        const ecoAttiva = !!config.abilitaEconomia;
+        $("kpiEconomiciBox").style.display = ecoAttiva ? "grid" : "none";
+        if (ecoAttiva) {
+          const maturato = totAll * (Number(config.tariffa) || 0);
+          const resCom = Math.max(0, totAll - (Number(config.oreComunicate) || 0));
+          const resPag = Math.max(0, totAll - (Number(config.orePagate) || 0));
+          $("kpiMaturato").textContent = maturato.toFixed(2) + " €";
+          $("kpiResCom").textContent = resCom.toFixed(2) + " h";
+          $("kpiResPag").textContent = resPag.toFixed(2) + " h";
+        }
+
+        updatePdfPreview();
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        try {
+          $("mainNav").addEventListener("click", (ev) => {
+            const btn = ev.target.closest("button[data-tab]");
+            if (btn) switchTab(btn.dataset.tab);
+          });
+
+          $("turnoSerale").addEventListener("change", toggleSeraleBox);
+          $("abilitaEconomia").addEventListener("change", toggleEconomiaCampi);
+          $("pdfDal").addEventListener("change", updatePdfPreview);
+          $("pdfAl").addEventListener("change", updatePdfPreview);
+          $("btnAnnullaModifica").addEventListener("click", resetForm);
+
+          $("tabellaRiepilogoOre").addEventListener("click", (ev) => {
+            const el = ev.target.closest("[data-action]");
+            if (!el) return;
+            const id = el.dataset.id;
+            const action = el.dataset.action;
+            const entry = entries.find((x) => x.id === id);
+            if (!entry) return;
+            if (action === "edit") startEdit(id);
+            else if (action === "delete") openDeleteModal(id);
+            else if (action === "toggle-com") {
+              entry.comunicato = !entry.comunicato;
+              saveAll();
+              renderAll();
+            } else if (action === "toggle-pag") {
+              entry.pagato = !entry.pagato;
+              saveAll();
+              renderAll();
+            }
+          });
+
+          $("btnSalva").addEventListener("click", () => {
+            const data = $("data").value;
+            const inizio = $("inizio").value;
+            const fine = $("fine").value;
+            if (!data || !inizio || !fine) return alert("Compila data, inizio e fine lavoro.");
+
+            const turnoSerale = $("turnoSerale").checked;
+            const inizioSerale = turnoSerale ? $("inizioSerale").value : "";
+            const fineSerale = turnoSerale ? $("fineSerale").value : "";
+            if (turnoSerale && (!inizioSerale || !fineSerale)) {
+              return alert("Inserisci inizio e fine del turno serale.");
+            }
+
+            const editId = $("editId").value;
+            const existing = entries.find((e) => e.id === editId);
+            const payload = {
+              id: editId || String(Date.now()),
+              data, inizio, fine,
+              inizioPranzo: $("inizioPranzo").value,
+              pausaPranzo: $("pausaPranzo").checked,
+              turnoSerale, inizioSerale, fineSerale,
+              attivita: $("attivita").value.trim(),
+              comunicato: existing ? !!existing.comunicato : false,
+              pagato: existing ? !!existing.pagato : false
+            };
+
+            if (existing) {
+              entries = entries.map((e) => (e.id === payload.id ? payload : e));
+            } else {
+              entries.push(payload);
+            }
+            entries.sort((a, b) => b.data.localeCompare(a.data));
+            saveAll();
+            resetForm();
+            switchTab("riepilogo-ore");
+          });
+
+          $("btnCancelDelete").addEventListener("click", () => {
+            pendingDeleteId = null;
+            $("deleteModal").classList.remove("open");
+          });
+
+          $("btnConfirmDelete").addEventListener("click", () => {
+            if (!pendingDeleteId) return;
+            entries = entries.filter((x) => x.id !== pendingDeleteId);
+            pendingDeleteId = null;
+            $("deleteModal").classList.remove("open");
+            saveAll();
+            renderAll();
+          });
+
+          $("btnSalvaImpostazioni").addEventListener("click", () => {
+            config.nomeUtente = $("nomeUtente").value.trim() || "Piccina Maicol";
+            config.abilitaEconomia = $("abilitaEconomia").checked;
+            config.tariffa = Number($("tariffa").value) || 0;
+            config.oreComunicate = Number($("oreComunicate").value) || 0;
+            config.orePagate = Number($("orePagate").value) || 0;
+            saveAll();
+            renderAll();
+            alert("Impostazioni salvate.");
+          });
+
+          $("btnResetDati").addEventListener("click", () => {
+            if (!confirm("Vuoi cancellare TUTTE le giornate salvate su questo dispositivo?")) return;
+            entries = [];
+            saveAll();
+            renderAll();
+          });
+
+          $("btnPdf").addEventListener("click", () => {
+            const dal = $("pdfDal").value;
+            const al = $("pdfAl").value;
+            if (!dal || !al) return alert("Seleziona entrambe le date (Dal e Al).");
+            if (!window.jspdf || !window.jspdf.jsPDF) return alert("Libreria PDF non caricata (controlla la connessione).");
+
+            const filtrate = entries
+              .filter((e) => e.data >= dal && e.data <= al)
+              .sort((a, b) => a.data.localeCompare(b.data));
+
+            const personLabel = (config.nomeUtente || "Utente").trim();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(14);
+            doc.text(`${personLabel} - Riepilogo ore (${formatDateDMA(dal)} - ${formatDateDMA(al)})`, 14, 16);
+
+            let totPdf = 0;
+            const rows = filtrate.map((e) => {
+              const h = calcEntryHours(e);
+              totPdf += h.total;
+              return [
+                formatDateDMA(e.data),
+                `${e.inizio}-${e.fine}`,
+                e.pausaPranzo ? "-30m" : "No",
+                e.turnoSerale ? `${e.inizioSerale}-${e.fineSerale}` : "-",
+                h.total.toFixed(2),
+                e.attivita || "-"
+              ];
+            });
+
+            doc.autoTable({
+              startY: 22,
+              head: [["Data", "Orario", "Pausa", "Serale", "Ore", "Attività"]],
+              body: rows
+            });
+
+            const yEnd = (doc.lastAutoTable?.finalY || 30) + 10;
+            doc.setFontSize(11);
+            doc.text(`Totale ore periodo: ${totPdf.toFixed(2)} h`, 14, yEnd);
+            doc.save(buildPdfFileName(dal, al));
+          });
+
+          $("btnExportJson").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify({ entries, config }, null, 2)], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `OreLavoro_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+          });
+
+          $("fileImportJson").addEventListener("change", (ev) => {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String
